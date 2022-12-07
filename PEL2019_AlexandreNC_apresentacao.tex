@@ -7,7 +7,7 @@
 \usepackage{amsfonts}
 \usepackage{amssymb}
 \usepackage{graphicx}
-\usepackage[audience=LSAC]{beameraudience}
+\usepackage[audience=DEFESA]{beameraudience}
 
 \usepackage{tikz}
 \usetikzlibrary{positioning, calc}
@@ -40,29 +40,27 @@
 
 
 
-\section{Introdução}
-
-
-\subsection{Contexto}
+\section{Contexto}
 
 
 \begin{frame}
 	\frametitle{Premissas}
 	\textbf{Redes Neurais Convolucionais} são \\
-	problemas que implicam \textbf{operações sobre múltiplos dados}.\\
+	problemas, em Computação, que implicam \\
+	\textbf{operações sobre múltiplos dados}.\\
 	\vspace{5mm}
-	Se as operações são distribuídas por diferentes recursos,\\
-	haverá \textbf{grandes fluxos de dados} entre eles.	
+	Se as operações forem realizadas \\
+	em diferentes recursos de computação,\\
+	espera-se haver \textbf{grandes fluxos de dados} entre eles.	
 \end{frame}
 
 
 \begin{frame}
 	\frametitle{Objetivo}
 	Examinar aspectos operacionais inerentes à implementação de uma rede neural convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma de rede intra-chip.
-	\vfill
+	\vspace{5mm}
 	\begin{itemize}
 		\item Como organizar e implementar a arquitetura de referência visando tirar proveito do paralelismo?
-		\item Podemos evitar transações de dados que façam uso da hierarquia de memória?
 		\item Como se comportará a implementação, no concernente à comunicação entre tarefas?
 	\end{itemize}
 \end{frame}
@@ -72,12 +70,201 @@
 	\frametitle{Motivação}
 	\begin{itemize}
 		\item Crescimento da demanda por soluções \\em Aprendizado de Máquina.
+		\item Requisitos agressivos de desempenho computacional e energético.
 		\item Sistemas embutidos: ULSI \footnote{\textit{Ultra-large Scale Integration}} e maior número de módulos.
-		\item Requisitos agressivos de \\desempenho computacional e energético.
-		\item Temas consequentes: paralelismo, computação em neblina, sistemas embutidos etc.
+		\item Maior disponibilidade de sistemas multiprocessados.
 	\end{itemize}
 \end{frame}
 
+
+
+\subsection{O problema: Redes Neurais Convolucionais}
+
+
+\begin{frame}
+	\frametitle{Redes Neurais Artificiais: o Perceptron de Rosenblatt}
+	\begin{figure}
+		\centering		
+		\begin{tikzpicture}
+		[
+		node distance=3mm and 20mm, >=stealth, auto,
+		circulogrande/.style={circle, draw=black!10, fill=black!90, very thick, minimum size=7mm},
+		circulopequeno/.style={circle, draw=black!10, fill=black!90, very thick, minimum size=3mm},
+		quadrado/.style={rectangle, draw=black!10, fill=black!90, very thick, minimum size=7mm},
+		]
+		
+		\node[circulogrande, label={[align=center] \scriptsize f.transferência}]  (combinador)                              {\Huge $\Sigma$};
+		\node[quadrado, label={[align=center] \scriptsize f.ativação}]       (ativacao)  [right=10mm of combinador]      {\Huge $\varphi$};
+		\node[circulopequeno, label={[align=center] \scriptsize pesos}] (w1j)          [above left=of combinador] {$w_{1j}$};
+		\node[circulopequeno] (w2j)          [below=of w1j] {$w_{2j}$};
+		\node[circulopequeno] (w3j)          [below=of w2j] {$w_{3j}$};
+		\node[circulopequeno] (wnj)          [below=7mm of w3j] {$w_{nj}$};
+		\node at ($(w3j)!.45!(wnj)$) {\vdots};
+		\node[draw=none,fill=none] (x1) [left=10mm of w1j] {$x_1$};
+		\node[draw=none,fill=none] (x2) [left=10mm of w2j] {$x_2$};
+		\node[draw=none,fill=none] (x3) [left=10mm of w3j] {$x_3$};
+		\node[draw=none,fill=none] (xn) [left=10mm of wnj] {$x_n$};
+		\node at ($(x3)!.45!(xn)$) {\vdots};
+		\node[draw=none,fill=none, label=below: \scriptsize (bias)] (tetaj) [below=10mm of combinador] {$x_0 \cdot w_{0j}$};
+		\node[draw=none,fill=none, label=below: \scriptsize (saída)] (yj) [right=10mm of ativacao] {$y_j$};
+		
+		\draw[->] (combinador) -- (ativacao);
+		\draw[->] (w1j) -- (combinador);
+		\draw[->] (w2j) -- (combinador);
+		\draw[->] (w3j) -- (combinador);
+		\draw[->] (wnj) -- (combinador);
+		
+		\draw[->] (x1) -- (w1j);
+		\draw[->] (x2) -- (w2j);
+		\draw[->] (x3) -- (w3j);
+		\draw[->] (xn) -- (wnj);
+		
+		\draw[->] (tetaj) -- (combinador);
+		\draw[->] (ativacao) -- (yj);
+		
+		
+		\end{tikzpicture}	
+		
+		%\caption[Um Perceptron de Rosenblatt]{Um Perceptron de Rosenblatt}
+		\label{rosenblatt_perceptron}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Redes Neurais Artificiais}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{figuras/MLP_simples_linhasBrancas}
+		%\caption[Uma Rede Neural Artificial do tipo Multi-layer Perceptron]{Uma Rede Neural Artificial do tipo Multi-layer Perceptron}
+		\label{fig:mlpsimpleslinhasbrancas}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Redes Neurais Artificiais}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.9\linewidth]{figuras/video_audio}
+		%\caption[Sinais de entrada]{Sinais de entrada}
+		\label{fig:lenacroppedbw}
+	\end{figure}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Redes Neurais Artificiais}
+	\begin{figure}
+		\centering
+		\vfill
+		\includegraphics[width=0.30\linewidth]{figuras/MLP_simples_linhasBrancas}
+		\hfill
+		\includegraphics[width=0.55\linewidth]{figuras/nn_dense}
+		\vfill
+		%\caption[Uma RNA totalmente conectada]{Uma RNA totalmente conectada}
+		\label{fig:nndense}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Redes Neurais Convolucionais: o \textit{kernel}}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.99\linewidth]{figuras/deteccao_linhasBrancas}
+		%\caption[Diagrama funcional de um Kernel deslizante]{Diagrama funcional de um Kernel deslizante}
+		\label{fig:deteccaolinhasbrancas}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Redes Neurais Convolucionais: o \textit{kernel}}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{figuras/Lena_kernels}
+		%\caption[O kernel deslizante sendo aplicado sobre o dado]{O kernel deslizante sendo aplicado sobre o dado}
+		\label{fig:kerneldeslizante}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Redes Neurais Convolucionais: \\ \textit{kernel}, correlações cruzadas}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\linewidth]{figuras/crosscorrelation_goodfellow}
+		%\caption[Correlações cruzadas]{Correlações cruzadas}
+		\label{fig:crosscorrelationgoodfellow}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Redes Neurais Convolucionais: o \textit{pooling} (MaxPooling)}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.6\linewidth]{figuras/pooling_inverted}
+		%\caption[Exemplo de operação de pooling (MaxPooling)]{Exemplo de operação de pooling (MaxPooling)}
+		\label{fig:pooling}
+	\end{figure}
+\end{frame}
+
+
+\subsection{Arquitetura de Referência: LeNET-5}
+
+\begin{frame}
+	\frametitle{A arquitetura de referência: LeNET-5}
+	\begin{itemize}
+		\item Proposta por Yann Lecun em 1998.
+		\item Concebida, originalmente, para o reconhecimento de dígitos numéricos manuscritos (os da base de dados MNIST \footnote{\textit{Modified National Institute of Standards and Technology}}).
+		\item Entrada: imagens ``grayscale'' @ 8 bits, 32x32 pixels.
+		\item Saída: categórica a dez classes, indicando que dígito foi apresentado à entrada.
+		\item Sete camadas, duas implementando \textit{kernels} deslizantes e seguidas de camadas de subamostragem.
+		%\item Funções de ativação (originais): RBF-Softmax na camada OUTPUT e Tangente Hiperbólico nas demais.
+		%\item Funções de subamostragem (originais): Média Aritmética.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Amostras do conjunto de dados MNIST}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.8\linewidth]{figuras/MnistExamples_inverted}
+		%\caption[Amostras do conjunto de dados MNIST]{Amostras do conjunto de dados MNIST}
+		\label{fig:mnistexamplesinverted}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{A arquitetura de referência: LeNET-5}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.99\linewidth]{figuras/Lecun1998_LeNET-5_Architecture_inverted.png}
+		\vspace{12pt}
+		\caption{A arquitetura de referência LeNET-5}
+		\label{Lecun1998LeNET}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Arquitetura LeNET-5: parâmetros}
+	\begin{table}
+		\centering
+		\tiny
+		\begin{tabular}{|c|c|c|c|c|}
+			\hline
+			\rule[-1.5ex]{0pt}{5ex} Camada & Função & Consome de & \textit{Kernel}/Vizinhança & Mapa de saída \\
+			\hline
+			\rule[-1.5ex]{0pt}{5ex} C1 & Camada convolucional & Entrada: 1x32x32 & K=5, \textit{stride}=1 & 6x28x28 \\
+			\rule[-1.5ex]{0pt}{5ex} S2 & Subamostragem & C1 & K=2, \textit{stride}=2 & 6x14x14 \\
+			\rule[-1.5ex]{0pt}{5ex} C3 & Camada convolucional & S2 & K=5, \textit{stride}=1 & 16x10x10 \\
+			\rule[-1.5ex]{0pt}{5ex} S4 & Subamostragem & C3 & K=2, \textit{stride}=2 & 16x5x5 \\
+			\rule[-1.5ex]{0pt}{5ex} C5 & Camada convolucional & S4 & K=5, \textit{stride}=0 & 120x1x1 \\
+			\rule[-1.5ex]{0pt}{5ex} F6 & Totalmente conectada & C5 & - & 84x1 \\
+			\rule[-1.5ex]{0pt}{5ex} OUTPUT & Totalmente conectada & F6 & - & 10x1 \\
+			\hline
+		\end{tabular}
+		\label{tab:mapeamentofuncoescamadas}
+	\end{table}
+	\hspace{3mm} K: tamanho do \textit{kernel} (ex. K=5 implica \textit{kernel} 5x5). \\
+	\hspace{3mm} \textit{stride}: tamanho do passo para \textit{kernels} e vizinhanças.
+\end{frame}
 
 \begin{frame}
 	\frametitle{Sistemas multiprocessados: \\evolução dos microprocessadores ao longo do tempo}
@@ -245,164 +432,7 @@
 \end{frame}	
 
 
-\subsection{Redes Neurais Convolucionais}
 
-
-\begin{frame}
-	\frametitle{Redes Neurais Artificiais: o Perceptron de Rosenblatt}
-		\begin{figure}
-		\centering		
-		\begin{tikzpicture}
-		[
-		node distance=3mm and 20mm, >=stealth, auto,
-		circulogrande/.style={circle, draw=black!10, fill=black!90, very thick, minimum size=7mm},
-		circulopequeno/.style={circle, draw=black!10, fill=black!90, very thick, minimum size=3mm},
-		quadrado/.style={rectangle, draw=black!10, fill=black!90, very thick, minimum size=7mm},
-		]
-		
-		\node[circulogrande, label={[align=center] \scriptsize f.transferência}]  (combinador)                              {\Huge $\Sigma$};
-		\node[quadrado, label={[align=center] \scriptsize f.ativação}]       (ativacao)  [right=10mm of combinador]      {\Huge $\varphi$};
-		\node[circulopequeno, label={[align=center] \scriptsize pesos}] (w1j)          [above left=of combinador] {$w_{1j}$};
-		\node[circulopequeno] (w2j)          [below=of w1j] {$w_{2j}$};
-		\node[circulopequeno] (w3j)          [below=of w2j] {$w_{3j}$};
-		\node[circulopequeno] (wnj)          [below=7mm of w3j] {$w_{nj}$};
-		\node at ($(w3j)!.45!(wnj)$) {\vdots};
-		\node[draw=none,fill=none] (x1) [left=10mm of w1j] {$x_1$};
-		\node[draw=none,fill=none] (x2) [left=10mm of w2j] {$x_2$};
-		\node[draw=none,fill=none] (x3) [left=10mm of w3j] {$x_3$};
-		\node[draw=none,fill=none] (xn) [left=10mm of wnj] {$x_n$};
-		\node at ($(x3)!.45!(xn)$) {\vdots};
-		\node[draw=none,fill=none, label=below: \scriptsize (bias)] (tetaj) [below=10mm of combinador] {$x_0 \cdot w_{0j}$};
-		\node[draw=none,fill=none, label=below: \scriptsize (saída)] (yj) [right=10mm of ativacao] {$y_j$};
-		
-		\draw[->] (combinador) -- (ativacao);
-		\draw[->] (w1j) -- (combinador);
-		\draw[->] (w2j) -- (combinador);
-		\draw[->] (w3j) -- (combinador);
-		\draw[->] (wnj) -- (combinador);
-		
-		\draw[->] (x1) -- (w1j);
-		\draw[->] (x2) -- (w2j);
-		\draw[->] (x3) -- (w3j);
-		\draw[->] (xn) -- (wnj);
-		
-		\draw[->] (tetaj) -- (combinador);
-		\draw[->] (ativacao) -- (yj);
-		
-		
-		\end{tikzpicture}	
-		
-		%\caption[Um Perceptron de Rosenblatt]{Um Perceptron de Rosenblatt}
-		\label{rosenblatt_perceptron}
-	\end{figure}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Redes Neurais Artificiais: uma rede totalmente conectada}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.8\linewidth]{figuras/MLP_simples_linhasBrancas}
-		%\caption[Uma Rede Neural Artificial do tipo Multi-layer Perceptron]{Uma Rede Neural Artificial do tipo Multi-layer Perceptron}
-		\label{fig:mlpsimpleslinhasbrancas}
-	\end{figure}
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Redes Neurais Convolucionais: o \textit{kernel} deslizante}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.7\linewidth]{figuras/kernelSobreDadosIncompletos}
-		\vfill
-		\includegraphics[width=0.5\linewidth]{figuras/EstruturaDadosC2}
-		%\caption[O kernel deslizante sendo aplicado sobre o dado]{O kernel deslizante sendo aplicado sobre o dado}
-		\label{fig:kernelsobredadosincompletos}
-	\end{figure}
-	
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Redes Neurais Convolucionais: o \textit{kernel} deslizante}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.99\linewidth]{figuras/deteccao_linhasBrancas}
-		%\caption[Diagrama funcional de um Kernel deslizante]{Diagrama funcional de um Kernel deslizante}
-		\label{fig:deteccaolinhasbrancas}
-	\end{figure}
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Redes Neurais Convolucionais: o \textit{pooling} (MaxPooling)}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.7\linewidth]{figuras/pooling_inverted}
-		%\caption[Exemplo de operação de pooling (MaxPooling)]{Exemplo de operação de pooling (MaxPooling)}
-		\label{fig:pooling}
-	\end{figure}
-\end{frame}
-
-\subsection{Arquitetura de Referência: LeNET-5}
-
-\begin{frame}
-	\frametitle{A arquitetura de referência: LeNET-5}
-	\begin{itemize}
-		\item Proposta por Yann Lecun em 1998.
-		\item Concebida, originalmente, para o reconhecimento de dígitos numéricos manuscritos (MNIST).
-		\item Entrada: imagens ``grayscale'' @ 8 bits, 32x32 pixels.
-		\item Saída: categórica a dez classes, indicando que dígito foi apresentado à entrada.
-		\item Sete camadas, duas implementando \textit{kernels} deslizantes e seguidas de camadas de subamostragem.
-		%\item Funções de ativação (originais): RBF-Softmax na camada OUTPUT e Tangente Hiperbólico nas demais.
-		%\item Funções de subamostragem (originais): Média Aritmética.
-	\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{A arquitetura de referência: LeNET-5}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.99\linewidth]{figuras/Lecun1998_LeNET-5_Architecture_inverted.png}
-		\vspace{12pt}
-		\caption{A arquitetura de referência LeNET-5}
-		\label{Lecun1998LeNET}
-	\end{figure}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Arquitetura LeNET-5: parâmetros}
-	\begin{table}
-		\centering
-		\tiny
-		\begin{tabular}{|c|c|c|c|c|}
-			\hline
-			\rule[-1.5ex]{0pt}{5ex} Camada & Função & Consome de & \textit{Kernel}/Vizinhança & Mapa de saída \\
-			\hline
-			\rule[-1.5ex]{0pt}{5ex} C1 & Camada convolucional & Entrada: 1x32x32 & K=5, \textit{stride}=1 & 6x28x28 \\
-			\rule[-1.5ex]{0pt}{5ex} S2 & Subamostragem & C1 & K=2, \textit{stride}=2 & 6x14x14 \\
-			\rule[-1.5ex]{0pt}{5ex} C3 & Camada convolucional & S2 & K=5, \textit{stride}=1 & 16x10x10 \\
-			\rule[-1.5ex]{0pt}{5ex} S4 & Subamostragem & C3 & K=2, \textit{stride}=2 & 16x5x5 \\
-			\rule[-1.5ex]{0pt}{5ex} C5 & Camada convolucional & S4 & K=5, \textit{stride}=0 & 120x1x1 \\
-			\rule[-1.5ex]{0pt}{5ex} F6 & Totalmente conectada & C5 & - & 84x1 \\
-			\rule[-1.5ex]{0pt}{5ex} OUTPUT & Totalmente conectada & F6 & - & 10x1 \\
-			\hline
-		\end{tabular}
-		\label{tab:mapeamentofuncoescamadas}
-	\end{table}
-	\hspace{3mm} K: tamanho do \textit{kernel} (ex. K=5 implica \textit{kernel} 5x5). \\
-	\hspace{3mm} \textit{stride}: tamanho do passo para \textit{kernels} e vizinhanças.
-\end{frame}
-
-\begin{frame}
-	\frametitle{Amostras do conjunto de dados MNIST}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.8\linewidth]{figuras/MnistExamples_inverted}
-		%\caption[Amostras do conjunto de dados MNIST]{Amostras do conjunto de dados MNIST}
-		\label{fig:mnistexamplesinverted}
-	\end{figure}
-	
-\end{frame}
 
 
 
@@ -652,8 +682,6 @@
 \begin{frame}
 	\frametitle{Conclusões}
 	CNNs são problemas embaraçosamente paralelos. O \textit{speed-up} potencial para uma camada convolucional pode se aproximar ao número de \textit{kernels} deslizantes em execução, se a tarefa associada puder ser mapeada a um Elemento Processador exclusivo. 
-	\vfill
-	Pode-se evitar a necessidade de uso de níveis da hierarquia de memória que sejam externos aos Elementos Processadores se as tarefas mantiverem consigo apenas os dados necessários à execução de seu trabalho.
 	\vfill
 	Notamos \textit{overhead} de comunicação em situações de trocas massivas de mensagens, porém sem variações entre execuções, sugerindo que o comportamento é determinístico.
 \end{frame}
