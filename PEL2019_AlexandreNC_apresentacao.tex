@@ -7,6 +7,8 @@
 \usepackage{amsfonts}
 \usepackage{amssymb}
 \usepackage{graphicx}
+\usepackage{bibentry}
+\usepackage[alf]{abntex2cite}
 \usepackage[audience=DEFESA]{beameraudience}
 
 \usepackage{tikz}
@@ -52,28 +54,6 @@
 	Se as operações forem realizadas \\
 	em diferentes recursos de computação,\\
 	espera-se haver \textbf{grandes fluxos de dados} entre eles.	
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Objetivo}
-	Examinar aspectos operacionais inerentes à implementação de uma rede neural convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma de rede intra-chip.
-	\vspace{5mm}
-	\begin{itemize}
-		\item Como organizar e implementar a arquitetura de referência visando tirar proveito do paralelismo?
-		\item Como se comportará a implementação, no concernente à comunicação entre tarefas?
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Motivação}
-	\begin{itemize}
-		\item Crescimento da demanda por soluções \\em Aprendizado de Máquina.
-		\item Requisitos agressivos de desempenho computacional e energético.
-		\item Sistemas embutidos: ULSI \footnote{\textit{Ultra-large Scale Integration}} e maior número de módulos.
-		\item Maior disponibilidade de sistemas multiprocessados.
-	\end{itemize}
 \end{frame}
 
 
@@ -237,7 +217,7 @@
 		\centering
 		\includegraphics[width=0.99\linewidth]{figuras/Lecun1998_LeNET-5_Architecture_inverted.png}
 		\vspace{12pt}
-		\caption{A arquitetura de referência LeNET-5}
+		\caption{A arquitetura LeNET-5 \cite{Lecun}}
 		\label{Lecun1998LeNET}
 	\end{figure}
 \end{frame}
@@ -266,6 +246,38 @@
 	\hspace{3mm} \textit{stride}: tamanho do passo para \textit{kernels} e vizinhanças.
 \end{frame}
 
+\subsection{Objetivo}
+
+\begin{frame}
+	\frametitle{Objetivo}
+	Examinar aspectos inerentes à implementação de uma rede neural convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma de rede intra-chip visando \textbf{aceleração} de execução.
+	\vspace{5mm}
+	\begin{itemize}
+		\item Como organizar e implementar a arquitetura de referência visando tirar proveito do paralelismo?
+		\item Como se comportará a implementação, no concernente à comunicação entre tarefas?
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Motivação}
+	\begin{itemize}
+		\item Crescimento da demanda por soluções \\em Aprendizado de Máquina.
+		\item Requisitos agressivos de desempenho computacional.
+		%\item Sistemas embutidos: ULSI \footnote{\textit{Ultra-large Scale Integration}} e maior número de módulos.
+		%\item Maior disponibilidade de sistemas multiprocessados.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Alguns trabalhos relacionados}
+	\begin{itemize}
+		\item A organização dos fluxos de dados da aplicação visando otimizar o uso dos recursos do sistema é fator crítico à diminuição do tempo de execução da aplicação \cite{alwani2016fused}. 
+		\item As diferentes camadas de uma CNN podem apresentar níveis de dispêndio de recursos computacionais bem diferentes entre si \cite{li2018gpu}.
+		\item O uso de \textit{hardware} especializado, como \textit{chips} customizados, como forma de obter maior desempenho \cite{de2021non}.
+	\end{itemize}
+\end{frame}
+
+
 \begin{frame}
 	\frametitle{Sistemas multiprocessados: \\evolução dos microprocessadores ao longo do tempo}
 	\begin{figure}
@@ -282,10 +294,9 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{figuras/Pasricha2010/evolucaoArquiteturasComunicacao_linhasBrancas}
-		%\caption[Meios de interconexão mais visados]{Meios de interconexão mais visados}
+		\caption[A evolução dos meios de interconexão \cite{Pasricha2008}]{A evolução dos meios de interconexão \cite{Pasricha2008}}
 		\label{fig:evolucaoarquiteturascomunicacaolinhasbrancas}
 	\end{figure}
-	
 \end{frame}
 
 
@@ -303,7 +314,7 @@
 \end{frame}
 
 \begin{frame}
-	\frametitle{Redes intra-chip: motivação}
+	\frametitle{Redes intra-chip: aspectos de interesse}
 	\begin{itemize}
 		\item Redes Intra-chip contribuem para a performance
 		\begin{itemize}
@@ -373,7 +384,7 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.5\linewidth]{figuras/PE}
-		\caption[Componentes de um Elemento Processador ``genérico''] {Componentes de um Elemento Processador ``genérico''}
+		\caption[Componentes de um Elemento Processador (EP) ``genérico''] {Componentes de um Elemento Processador (EP) ``genérico''}
 		\label{fig:pe}
 	\end{figure}
 \end{frame}
@@ -403,15 +414,6 @@
 
 \subsection{Plataforma de Simulação: MEMPHIS}
 
-	\begin{frame}
-	\frametitle{O depurador da MEMPHIS}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.7\linewidth]{figuras/MemphisDebugger}
-		\caption[Debugger, uma ferramenta de desenvolvimento da MEMPHIS]{Debugger, uma ferramenta de desenvolvimento da MEMPHIS}
-		\label{fig:memphisdebugger}
-	\end{figure}
-\end{frame}
 
 	\begin{frame}
 	\frametitle{MEMPHIS: um simulador de MPSoCs}
@@ -425,13 +427,21 @@
 \begin{frame}
 	\frametitle{MEMPHIS: um simulador de MPSoCs}
 	\begin{itemize}
-		\item A carga a ser distribuída aos PEs - os programas que executarão - são chamados tarefas. Ao conjunto de tarefas que operam, individualmente, partes de um problema, chamamos aplicação.
+		\item A carga a ser distribuída aos EPs - os programas que executarão - são chamados tarefas. Ao conjunto de tarefas que operam, individualmente, partes de um problema, chamamos aplicação.
 		\item Aplicações, na MEMPHIS, são domínios de comunicação fechados. As tarefas de uma aplicação não trocam mensagens diretamente com tarefas em outra aplicação, por meio da NoC. 
-		\item É possível alocar PEs específicos para cada tarefa ou apenas deixar que a MEMPHIS faça a alocação automaticamente.
+		\item É possível alocar EPs específicos para cada tarefa (``mapeamento estático'') ou apenas deixar que a MEMPHIS faça o mapeamento automaticamente (``mapeamento dinâmico'').
 	\end{itemize}		
 \end{frame}	
 
-
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{figuras/MemphisDebugger}
+		\caption[Debugger, uma ferramenta de desenvolvimento da MEMPHIS]{Debugger, uma ferramenta de desenvolvimento da MEMPHIS}
+		\label{fig:memphisdebugger}
+	\end{figure}
+\end{frame}
 
 
 
@@ -442,7 +452,7 @@
 	\frametitle{Fases da implementação}
 	\begin{enumerate}
 		\item Identificar, na arquitetura de referência, os blocos funcionais do modelo.
-		\item Identificar os fluxos de dados entre estes elementos funcionais.
+		\item Identificar os fluxos de dados entre estes blocos funcionais.
 		\item Mapear, com base nestes fluxos, que blocos funcionais têm dependência de dados.
 		\item Reunir blocos funcionais com dependência de dados em grupos.
 		\item Criar uma implementação paralela, considerando estes grupos de blocos funcionais. Estes grupos consistirão as tarefas a mapear em Elementos Processadores distintos.
@@ -461,7 +471,7 @@
 		
 		\vspace{5mm}
 		
-		{\Large Subamostragem} \\Sua saída decorre da submissão de um mapa de atributos de entrada a uma função de subamostragem. \\
+		{\Large Subamostragem} \\Sua saída decorre da submissão de um mapa de atributos de entrada a uma função de \textit{pooling}. \\
 		
 		\vspace{5mm}
 		
@@ -470,11 +480,11 @@
 
 \begin{frame}
 	\frametitle{CNN: blocos funcionais identificados}
-		{\Large Aquisição de dados} \\Blocos de apoio destinados ao consumo e organização de dados despachados por tarefas produtoras. %Fazem uso da API de comunicação da plataforma de simulação (MEMPHIS), reconstituindo e organizando os dados recebidos na memória local do Elemento Processador (PE).
+		{\Large Aquisição de dados} \\Blocos de apoio destinados ao consumo e organização de dados despachados por tarefas produtoras. %Fazem uso da API de comunicação da plataforma de simulação (MEMPHIS), reconstituindo e organizando os dados recebidos na memória local do Elemento Processador (EP).
 		
 		\vspace{5mm}
 		
-		{\Large Emissão de dados} \\Blocos de apoio com a função de enviar dados a outras tarefas. Tratarão da organização interna do \textit{payload} da mensagem e seu despacho a uma tarefa consumidora. %Operarão o dado a ser despachado, disposto em uma estrutura de dados posta na memória local do Elemento Processador, de maneira a transformá-lo em um vetor unidimensional para, em seguida, enviá-los às tarefas consumidoras. %Lançam mão da API de comunicação da plataforma de simulação (MEMPHIS).
+		{\Large Emissão de dados} \\Blocos de apoio com a função de enviar dados a outras tarefas. Tratarão da organização interna do \textit{payload} da mensagem e seu despacho a uma tarefa consumidora. %Operarão o dado a ser despachado, disposto em uma estrutura de dados posta na memória local do EP, de maneira a transformá-lo em um vetor unidimensional para, em seguida, enviá-los às tarefas consumidoras. %Lançam mão da API de comunicação da plataforma de simulação (MEMPHIS).
 \end{frame}
 
 \begin{frame}
@@ -525,8 +535,6 @@
 	\end{figure}
 \end{frame}
 
-
-
 \begin{frame}
 	\frametitle{Agregação de blocos funcionais}
 	\begin{table}
@@ -550,6 +558,20 @@
 	\end{table}
 \end{frame}
 
+\begin{frame}
+	\frametitle{Sobre o suporte a aritmética em $\Re$}
+	O suporte a operações matemáticas no domínio dos números reais $\Re$, na distribuição padrão da MEMPHIS, precisa ser implementado pelo usuário.	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Sobre o suporte a aritmética em $\Re$}
+	Algumas simplificações frente a arquitetura LeNET-5 original foram feitas de modo a permitir-nos explorar o paralelismo, porém com prejuízo grave ao desempenho de classificação da CNN. 
+	\begin{itemize}
+		\item O uso de funções de ativação do tipo ReLu em todos os Perceptrons.
+		\item O uso de funções MaxPooling para as subamostragens.
+		\item O uso de multiplicadores e outros expedientes na tentativa de preservar as mantissas de parâmetros treináveis e atributos.
+	\end{itemize}	
+\end{frame}
 
 \section{Resultados}
 
@@ -597,7 +619,7 @@
 		\scriptsize
 		\begin{tabular}{|c|c|c|c|c|}
 			\hline
-			\rule[-1.5ex]{0pt}{5ex} Tarefa & \multicolumn{1}{p{2.0cm}|}{\centering Versão \\ serial (ms)} & \multicolumn{1}{p{2.0cm}|}{\centering Versão \\ paralela (ms)} & \textit{Speed-up} & \multicolumn{1}{p{2.3cm}|}{\centering Custo \\ (número de PEs)}\\
+			\rule[-1.5ex]{0pt}{5ex} Tarefa & \multicolumn{1}{p{2.0cm}|}{\centering Versão \\ serial (ms)} & \multicolumn{1}{p{2.0cm}|}{\centering Versão \\ paralela (ms)} & \textit{Speed-up} & \multicolumn{1}{p{2.3cm}|}{\centering Custo \\ (número de EPs)}\\
 			\hline
 			\rule[-1.5ex]{0pt}{5ex} C1S2 & 152,04 & 25,10 & 6,1 & 6 \\
 			\rule[-1.5ex]{0pt}{5ex} C3S4 & 85,37 & 5,31 & 16,1 & 16 \\
@@ -634,9 +656,10 @@
 	\end{table}
 \end{frame}
 
+\section{Conclusões}
 
 \begin{frame}
-	\frametitle{Tempo de execução: ``grand total''}
+	\frametitle{Conclusões: tempo total de execução}
 	\centering
 	A versão paralela do experimento executa em um total de \\
 	\vspace{2mm}
@@ -653,49 +676,38 @@
 \end{frame}
 
 
-\justfor{LSAC}{
-\begin{frame}
-	\frametitle{Observações importantes}
-	O suporte a operações matemáticas no domínio dos números reais $\Re$ não está completamente implementado ainda. Algumas simplificações foram feitas de modo a permitir-nos explorar o paralelismo, porém com prejuízo grave ao desempenho de classificação da CNN. 
-	\begin{itemize}
-		\item O uso de funções de ativação do tipo ReLu em todos os Perceptrons.
-		\item O uso de funções MaxPooling para as subamostragens.
-		\item O uso de multiplicadores e outros expedientes de forma a procurar preservar as mantissas de parâmetros treináveis e atributos (sem sucesso: acurácia de 11\%, para dez classes).
-	\end{itemize}	
-\end{frame}
-}
-
-\justfor{LSAC}{
-	\begin{frame}
-		\frametitle{Estágio atual do trabalho}
-		Implementação de suporte completo a \\operações matemáticas em $\Re$.
-		\begin{itemize}
-			\item Para representação numérica: notação fracionária.
-			\item Exponenciação e séries polinomiais, para funções hiperbólicas.
-		\end{itemize}	
-	\end{frame}
-}
-
-
-\section{Conclusões}
 
 \begin{frame}
 	\frametitle{Conclusões}
-	CNNs são problemas embaraçosamente paralelos. O \textit{speed-up} potencial para uma camada convolucional pode se aproximar ao número de \textit{kernels} deslizantes em execução, se a tarefa associada puder ser mapeada a um Elemento Processador exclusivo. 
-	\vfill
-	Notamos \textit{overhead} de comunicação em situações de trocas massivas de mensagens, porém sem variações entre execuções, sugerindo que o comportamento é determinístico.
+	\begin{itemize}
+		\item CNNs são problemas embaraçosamente paralelos. O \textit{speed-up} potencial para uma camada convolucional pode se aproximar ao número de \textit{kernels} deslizantes em execução, se a tarefa associada puder ser mapeada a um EP exclusivo.
+		\item As simplificações que fizemos na tentativa de contornar a ausência prévia de suporte matemático para números não-inteiros permitiram a construção do experimento, porém com prejuízo à acurácia da CNN (11\%).
+	\end{itemize}
 \end{frame}
 
 
 \begin{frame}
 	\frametitle{Trabalhos Futuros}
 	\begin{itemize}
-		\item A reimplementação do experimento em outras plataformas e ambientes, como a prototipagem em FPGAs.
-		\item Explorar a aceleração do processo de treinamento de modelos de Aprendizado de Máquina, em especial Redes Neurais Convolucionais.
-		\item A avaliação experimental de outros modelos de Aprendizado de Máquina usando a própria MEMPHIS. As Redes Neurais Binárias (\textit{Binarized Neural Networks} - BNNs) seriam uma primeira sugestão.
+		\item Implementar, em nossa aplicação, suporte abrangente a operações matemáticas em $\Re$. Sugere-se utilizar representações numéricas na forma de frações \cite{KNUTH81}. Também sugere-se o uso de séries polinomiais, para funções trigonométricas.
+		\item Explorar o mapeamento estático das tarefas mediante configuração manual, na MEMPHIS, visando estudar eventuais diferenças no tempo de execução da aplicação.
 	\end{itemize}
 \end{frame}
 
+\begin{frame}
+	\frametitle{Trabalhos Futuros}
+	\begin{itemize}
+		\item Explorar a aceleração do processo de treinamento de modelos de Aprendizado de Máquina, em especial Redes Neurais Convolucionais.
+		\item A avaliação experimental de outros modelos de Aprendizado de Máquina usando a própria MEMPHIS. As Redes Neurais Binárias (\textit{Binarized Neural Networks} - BNNs) \cite{courbariaux2016binarized} seriam uma primeira sugestão.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{}
+	\def\bibname{REFERÊNCIAS}
+	\bibliography{bibliografia.bib}
+\end{frame}
 
 \section*{fim}
 
