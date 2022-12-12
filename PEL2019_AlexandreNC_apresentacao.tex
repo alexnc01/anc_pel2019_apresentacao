@@ -8,6 +8,7 @@
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{bibentry}
+\usepackage{booktabs}
 \usepackage[alf]{abntex2cite}
 \usepackage[audience=DEFESA]{beameraudience}
 
@@ -18,6 +19,14 @@
 
 \usetheme{Antibes}
 \usecolortheme{albatross}
+
+% lonefootnote: uma nota de rodapé sem índice.
+\newcommand\lonefootnote[1]{%
+	\begingroup
+	\renewcommand\thefootnote{}\footnote{#1}%
+	\addtocounter{footnote}{-1}%
+	\endgroup
+}
 
 \begin{document}
 	\author{Alexandre Nietupski Cardoso \vspace{5mm}\\Orientadoras:\\Luiza de Macedo Mourelle, Ph.D.\\Nadia Nedjah, Ph.D.}
@@ -47,68 +56,15 @@
 
 \begin{frame}
 	\frametitle{Premissas}
-	\textbf{Redes Neurais Convolucionais} são \\
-	problemas, em Computação, que implicam \\
-	\textbf{operações sobre múltiplos dados}.\\
+	\textbf{Redes Neurais Convolucionais} são problemas, em Computação, que implicam \textbf{operações sobre múltiplos dados}.\\
 	\vspace{5mm}
-	Se as operações forem realizadas \\
-	em diferentes recursos de computação,\\
-	espera-se haver \textbf{grandes fluxos de dados} entre eles.	
+	Se as operações forem realizadas em diferentes recursos de computação, espera-se haver \textbf{grandes fluxos de dados} entre eles.	
 \end{frame}
 
 
 
 \subsection{O problema: Redes Neurais Convolucionais}
 
-
-\begin{frame}
-	\frametitle{Redes Neurais Artificiais: o Perceptron de Rosenblatt}
-	\begin{figure}
-		\centering		
-		\begin{tikzpicture}
-		[
-		node distance=3mm and 20mm, >=stealth, auto,
-		circulogrande/.style={circle, draw=black!10, fill=black!90, very thick, minimum size=7mm},
-		circulopequeno/.style={circle, draw=black!10, fill=black!90, very thick, minimum size=3mm},
-		quadrado/.style={rectangle, draw=black!10, fill=black!90, very thick, minimum size=7mm},
-		]
-		
-		\node[circulogrande, label={[align=center] \scriptsize f.transferência}]  (combinador)                              {\Huge $\Sigma$};
-		\node[quadrado, label={[align=center] \scriptsize f.ativação}]       (ativacao)  [right=10mm of combinador]      {\Huge $\varphi$};
-		\node[circulopequeno, label={[align=center] \scriptsize pesos}] (w1j)          [above left=of combinador] {$w_{1j}$};
-		\node[circulopequeno] (w2j)          [below=of w1j] {$w_{2j}$};
-		\node[circulopequeno] (w3j)          [below=of w2j] {$w_{3j}$};
-		\node[circulopequeno] (wnj)          [below=7mm of w3j] {$w_{nj}$};
-		\node at ($(w3j)!.45!(wnj)$) {\vdots};
-		\node[draw=none,fill=none] (x1) [left=10mm of w1j] {$x_1$};
-		\node[draw=none,fill=none] (x2) [left=10mm of w2j] {$x_2$};
-		\node[draw=none,fill=none] (x3) [left=10mm of w3j] {$x_3$};
-		\node[draw=none,fill=none] (xn) [left=10mm of wnj] {$x_n$};
-		\node at ($(x3)!.45!(xn)$) {\vdots};
-		\node[draw=none,fill=none, label=below: \scriptsize (bias)] (tetaj) [below=10mm of combinador] {$x_0 \cdot w_{0j}$};
-		\node[draw=none,fill=none, label=below: \scriptsize (saída)] (yj) [right=10mm of ativacao] {$y_j$};
-		
-		\draw[->] (combinador) -- (ativacao);
-		\draw[->] (w1j) -- (combinador);
-		\draw[->] (w2j) -- (combinador);
-		\draw[->] (w3j) -- (combinador);
-		\draw[->] (wnj) -- (combinador);
-		
-		\draw[->] (x1) -- (w1j);
-		\draw[->] (x2) -- (w2j);
-		\draw[->] (x3) -- (w3j);
-		\draw[->] (xn) -- (wnj);
-		
-		\draw[->] (tetaj) -- (combinador);
-		\draw[->] (ativacao) -- (yj);
-		
-		
-		\end{tikzpicture}	
-		
-		%\caption[Um Perceptron de Rosenblatt]{Um Perceptron de Rosenblatt}
-		\label{rosenblatt_perceptron}
-	\end{figure}
-\end{frame}
 
 \begin{frame}
 	\frametitle{Redes Neurais Artificiais}
@@ -166,7 +122,7 @@
 \end{frame}
 
 \begin{frame}
-	\frametitle{Redes Neurais Convolucionais: \\ \textit{kernel}, correlações cruzadas}
+	\frametitle{Redes Neurais Convolucionais: \textit{kernel}, correlações cruzadas}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.5\linewidth]{figuras/crosscorrelation_goodfellow}
@@ -192,7 +148,7 @@
 	\frametitle{A arquitetura de referência: LeNET-5}
 	\begin{itemize}
 		\item Proposta por Yann Lecun em 1998.
-		\item Concebida, originalmente, para o reconhecimento de dígitos numéricos manuscritos (os da base de dados MNIST \footnote{\textit{Modified National Institute of Standards and Technology}}).
+		\item Concebida, originalmente, para o reconhecimento de dígitos numéricos manuscritos (os da base de dados MNIST \footnote[frame]{\textit{Modified National Institute of Standards and Technology}}).
 		\item Entrada: imagens ``grayscale'' @ 8 bits, 32x32 pixels.
 		\item Saída: categórica a dez classes, indicando que dígito foi apresentado à entrada.
 		\item Sete camadas, duas implementando \textit{kernels} deslizantes e seguidas de camadas de subamostragem.
@@ -217,9 +173,10 @@
 		\centering
 		\includegraphics[width=0.99\linewidth]{figuras/Lecun1998_LeNET-5_Architecture_inverted.png}
 		\vspace{12pt}
-		\caption{A arquitetura LeNET-5 \cite{Lecun}}
+		%\caption{A arquitetura LeNET-5 \cite{Lecun}}
 		\label{Lecun1998LeNET}
 	\end{figure}
+	\let\thefootnote\relax\footnote[frame]{\tiny LECUN, Y., BOTTOU, L. L., BENGIO, Y., et al. "Gradient-Based Learning Applied to Document Recognition", Proceedings of the IEEE, v. 86, n. 11, p. 1–46, 1998. DOI: 10.1109/5.726791.}
 \end{frame}
 
 \begin{frame}
@@ -227,22 +184,24 @@
 	\begin{table}
 		\centering
 		\tiny
-		\begin{tabular}{|c|c|c|c|c|}
-			\hline
+		\begin{tabular}{ccccc}
+			\toprule
 			\rule[-1.5ex]{0pt}{5ex} Camada & Função & Consome de & \textit{Kernel}/Vizinhança & Mapa de saída \\
-			\hline
+			\midrule
 			\rule[-1.5ex]{0pt}{5ex} C1 & Camada convolucional & Entrada: 1x32x32 & K=5, \textit{stride}=1 & 6x28x28 \\
-			\rule[-1.5ex]{0pt}{5ex} S2 & Subamostragem & C1 & K=2, \textit{stride}=2 & 6x14x14 \\
+			\rule[-1.5ex]{0pt}{5ex} S2 & Subamostragem & C1 & V=2, \textit{stride}=2 & 6x14x14 \\
 			\rule[-1.5ex]{0pt}{5ex} C3 & Camada convolucional & S2 & K=5, \textit{stride}=1 & 16x10x10 \\
-			\rule[-1.5ex]{0pt}{5ex} S4 & Subamostragem & C3 & K=2, \textit{stride}=2 & 16x5x5 \\
+			\rule[-1.5ex]{0pt}{5ex} S4 & Subamostragem & C3 & V=2, \textit{stride}=2 & 16x5x5 \\
 			\rule[-1.5ex]{0pt}{5ex} C5 & Camada convolucional & S4 & K=5, \textit{stride}=0 & 120x1x1 \\
 			\rule[-1.5ex]{0pt}{5ex} F6 & Totalmente conectada & C5 & - & 84x1 \\
 			\rule[-1.5ex]{0pt}{5ex} OUTPUT & Totalmente conectada & F6 & - & 10x1 \\
-			\hline
+			\bottomrule
 		\end{tabular}
 		\label{tab:mapeamentofuncoescamadas}
 	\end{table}
-	\hspace{3mm} K: tamanho do \textit{kernel} (ex. K=5 implica \textit{kernel} 5x5). \\
+	\small
+	\hspace{3mm} K: dimensão do \textit{kernel}\\
+	\hspace{3mm} V: dimensão da vizinhança\\
 	\hspace{3mm} \textit{stride}: tamanho do passo para \textit{kernels} e vizinhanças.
 \end{frame}
 
@@ -263,30 +222,37 @@
 	\begin{itemize}
 		\item Crescimento da demanda por soluções \\em Aprendizado de Máquina.
 		\item Requisitos agressivos de desempenho computacional.
-		%\item Sistemas embutidos: ULSI \footnote{\textit{Ultra-large Scale Integration}} e maior número de módulos.
-		%\item Maior disponibilidade de sistemas multiprocessados.
+		\item Sistemas embutidos: ULSI \footnote[frame]{\textit{Ultra-large Scale Integration}} e maior número de módulos.
+		\item Disponibilidade ampla de sistemas multiprocessados.
 	\end{itemize}
 \end{frame}
 
 \begin{frame}
 	\frametitle{Alguns trabalhos relacionados}
-	\begin{itemize}
-		\item A organização dos fluxos de dados da aplicação visando otimizar o uso dos recursos do sistema é fator crítico à diminuição do tempo de execução da aplicação \cite{alwani2016fused}. 
-		\item As diferentes camadas de uma CNN podem apresentar níveis de dispêndio de recursos computacionais bem diferentes entre si \cite{li2018gpu}.
-		\item O uso de \textit{hardware} especializado, como \textit{chips} customizados, como forma de obter maior desempenho \cite{de2021non}.
-	\end{itemize}
+	A organização dos fluxos de dados da aplicação visando otimizar o uso dos recursos do sistema é fator crítico à diminuição do tempo de execução da aplicação \footnote[frame]{ALWANI, M. et al. Fused-layer cnn accelerators. IEEE. 2016 49th Annual IEEE/ACM International Symposium on Microarchitecture (MICRO). [S.l.], 2016. p. 1–12.}. 
 \end{frame}
-
 
 \begin{frame}
-	\frametitle{Sistemas multiprocessados: \\evolução dos microprocessadores ao longo do tempo}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.95\linewidth]{figuras/42-years-processor-trend_invertedColors}
-		%\caption[Evolução dos microprocessadores ao longo do tempo]{Evolução dos microprocessadores ao longo do tempo}
-		\label{fig:42-years-processor-trend}
-	\end{figure}
+	\frametitle{Alguns trabalhos relacionados}
+	As diferentes camadas de uma CNN podem apresentar níveis de dispêndio de recursos computacionais bem diferentes entre si \footnote[frame]{LI, Y. et al. A gpu-outperforming fpga accelerator architecture for binary convolutional neural networks. ACM Journal on Emerging Technologies in Computing Systems (JETC). 2018.}.
 \end{frame}
+
+\begin{frame}
+	\frametitle{Alguns trabalhos relacionados}
+	O uso de \textit{hardware} especializado, como \textit{chips} customizados, como forma de obter maior desempenho \footnote[frame]{FRANÇA, A. B. de et al. Non-memoryless vs. memoryless hardware architectures for convolutional neural networks. IEEE. 2021 IEEE 12th Latin America Symposium on Circuits and System (LASCAS). [S.l.], 2021. p. 1–4.}.
+\end{frame}
+
+
+%\begin{frame}
+%	\frametitle{Sistemas multiprocessados: \\evolução dos microprocessadores ao longo do tempo}
+%	\begin{figure}
+%		\centering
+%		\includegraphics[width=0.95\linewidth]{figuras/42-years-processor-trend_invertedColors}
+%		%\caption[Evolução dos microprocessadores ao longo do tempo]{Evolução dos microprocessadores ao longo do tempo}
+%		\label{fig:42-years-processor-trend}
+%	\end{figure}
+%\end{frame}
+
 
 
 \begin{frame}
@@ -294,9 +260,10 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{figuras/Pasricha2010/evolucaoArquiteturasComunicacao_linhasBrancas}
-		\caption[A evolução dos meios de interconexão \cite{Pasricha2008}]{A evolução dos meios de interconexão \cite{Pasricha2008}}
+		%\caption[A evolução dos meios de interconexão \cite{Pasricha2008}]{A evolução dos meios de interconexão \cite{Pasricha2008}}
 		\label{fig:evolucaoarquiteturascomunicacaolinhasbrancas}
 	\end{figure}
+	\let\thefootnote\relax\footnote[frame]{\tiny PASRICHA, S.; DUTT, N. On-Chip Communication Architectures. [S.l.]: Elsevier, 2008.}
 \end{frame}
 
 
@@ -330,83 +297,53 @@
 	\end{itemize}
 \end{frame}
 
-
 \begin{frame}
-	\frametitle{Redes intra-chip: algumas topologias}
-	\centering
-	\begin{table}
-		\begin{tabular}{cccc}
-			\rule[-1ex]{0pt}{2.5ex}
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_PontToPoint_cyan}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_Mesh_green}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_Ring_cyan}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_Torus_cyan}
-			\\
-			\rule[-1ex]{0pt}{2.5ex}
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_FoldedTorus_cyan}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_OctaGor_cyan}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_ReducedMesh}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_HybridMeshRing}
-			\\ 
-			\rule[-1ex]{0pt}{2.5ex}
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_FatTree_yellow}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_Butterfly_yellow}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_Clos_yellow}
-			&
-			\includegraphics[width=0.17\linewidth]{figuras/Pasricha2010/arch_Benes_yellow}
-			\\	
-		\end{tabular} 
-		%\caption{Alguns exemplos de topologias de redes intra-chip}
-	\end{table}
-\end{frame}	
-
-\begin{frame}
-	\frametitle{Redes intra-chip e sistemas heterogêneos}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.9\linewidth]{figuras/PEs_NoC_mesh_multiplosTiposPE_lupa}
-		%\caption[Rede intra-chip de topologia Malha 2D com múltiplos Elementos Processadores]{Rede intra-chip de topologia Malha 2D com múltiplos Elementos Processadores}
-		\label{fig:pesnocmeshmultiplostipospe}
-	\end{figure}		
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Elemento Processador: \\``Computadores Completos'' embutidos no chip}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.5\linewidth]{figuras/PE}
-		\caption[Componentes de um Elemento Processador (EP) ``genérico''] {Componentes de um Elemento Processador (EP) ``genérico''}
-		\label{fig:pe}
-	\end{figure}
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{HERMES: \\uma chave de comutação de pacotes}
+	\frametitle{Chave de comutação de pacotes HERMES}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.5\linewidth]{figuras/HERMES_diagramaBasico_setasBrancas}
-		\caption[A chave de comutação HERMES]{A chave de comutação HERMES}
+		%\caption[A chave de comutação HERMES]{A chave de comutação HERMES}
+		\label{fig:pe}
+	\end{figure}
+	\let\thefootnote\relax\footnote[frame]{\tiny MORAES, F., CALAZANS, N., MELLO, A., et al. "HERMES: An infrastructure for low area overhead packet-switching networks on chip", Integration, the VLSI Journal, v. 38, n. 1, p. 69–93, out. 2004. DOI: 10.1016/j.vlsi.2004.03.003. Disponível em: https://linkinghub.elsevier.com/retrieve/pii/S0167926004000185.}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Elemento Processador (EP)}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\linewidth]{figuras/PE_comHERMES}
+		%\caption[Componentes de um Elemento Processador (EP) ``genérico''] {Componentes de um Elemento Processador (EP) ``genérico''}
 		\label{fig:pe}
 	\end{figure}
 \end{frame}	
 
+\begin{frame}
+	\frametitle{Topologia, exemplo: Malha 2D}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.6\linewidth]{figuras/PEs_NoC_mesh_3x3}
+		%\caption[Chaves interconectadas]{Chaves interconectadas}
+		\label{fig:pesnocmesh3x3}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Topologia, exemplo: Malha 2D}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.9\linewidth]{figuras/PEs_NoC_mesh_multiplosTiposPE}
+		%\caption[Múltiplos PEs em um sistema heterogêneo]{Múltiplos PEs em um sistema heterogêneo}
+		\label{fig:pesnocmeshmultiplospes}
+	\end{figure}
+\end{frame}
 
 \begin{frame}
 	\frametitle{Chaves de comutação e algoritmos de roteamento}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.6\linewidth]{figuras/roteamentoXY}
-		\caption[Exemplo de roteamento XY]{Exemplo de roteamento XY}
+		\includegraphics[width=0.7\linewidth]{figuras/roteamentoXY}
+		%\caption[Exemplo de roteamento XY]{Exemplo de roteamento XY}
 		\label{fig:roteamentoxy}
 	\end{figure}
 \end{frame}
@@ -420,15 +357,14 @@
 	\begin{itemize}
 		\item MEMPHIS: \textit{Many-core Modelling Platform for Heterogeneous MPSoCs}
 		\item É um simulador de MPSoCs que suporta o sistema com uma NoC de topologia Malha 2D.
-		\item Componentes podem ser descritos em VHDL ou SystemC. É distribuído com chaves de comutação de pacotes HERMES e processadores Plasma, um projeto aberto e baseado na arquitetura MIPS.
+		\item Componentes podem ser descritos em VHDL ou SystemC. A distribuição padrão oferece chaves de comutação de pacotes HERMES e processadores Plasma, um projeto aberto e baseado na arquitetura MIPS.
 	\end{itemize}		
 \end{frame}
 
 \begin{frame}
 	\frametitle{MEMPHIS: um simulador de MPSoCs}
 	\begin{itemize}
-		\item A carga a ser distribuída aos EPs - os programas que executarão - são chamados tarefas. Ao conjunto de tarefas que operam, individualmente, partes de um problema, chamamos aplicação.
-		\item Aplicações, na MEMPHIS, são domínios de comunicação fechados. As tarefas de uma aplicação não trocam mensagens diretamente com tarefas em outra aplicação, por meio da NoC. 
+		\item A carga a ser distribuída aos EPs - os programas que executarão - são chamados \textbf{tarefas}. Ao conjunto de tarefas que operam, individualmente, partes de um problema, chamamos \textbf{aplicação}.
 		\item É possível alocar EPs específicos para cada tarefa (``mapeamento estático'') ou apenas deixar que a MEMPHIS faça o mapeamento automaticamente (``mapeamento dinâmico'').
 	\end{itemize}		
 \end{frame}	
@@ -437,52 +373,111 @@
 	\frametitle{O depurador da MEMPHIS}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.7\linewidth]{figuras/MemphisDebugger}
-		\caption[Debugger, uma ferramenta de desenvolvimento da MEMPHIS]{Debugger, uma ferramenta de desenvolvimento da MEMPHIS}
+		\includegraphics[width=0.8\linewidth]{figuras/MemphisDebugger}
+		%\caption[Debugger, uma ferramenta de desenvolvimento da MEMPHIS]{Debugger, uma ferramenta de desenvolvimento da MEMPHIS}
 		\label{fig:memphisdebugger}
 	\end{figure}
 \end{frame}
 
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.9\linewidth]{figuras/MEMPHIS_DebuggerDetail}
+		%\caption[Detalhamento do painel de controle do depurador da MEMPHIS]{Detalhamento do painel de controle do depurador da MEMPHIS}
+		\label{fig:memphisdebuggerdetail}
+	\end{figure}
+\end{frame}
 
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.99\linewidth]{figuras/MEMPHIS_TaskMappingOverview}
+		%\caption[A ferramenta Task Mapping, do depurador da MEMPHIS]{A ferramenta Task Mapping, do depurador da MEMPHIS}
+		\label{fig:memphistaskmappingoverview}
+	\end{figure}
+\end{frame}
 
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.99\linewidth]{figuras/MEMPHIS_CommunicationOverview}
+		%\caption[A ferramenta Communication Overview, do depurador da MEMPHIS]{A ferramenta Communication Overview, do depurador da MEMPHIS}
+		\label{fig:memphiscommunicationoverview}
+	\end{figure}
+\end{frame}
 
-\section{Metodologia}
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.8\linewidth]{figuras/MEMPHIS_Scheduling}
+		%\caption[Um visualizador de escalonamento associado ao recurso conectado ao nó.]{Um visualizador de escalonamento associado ao recurso conectado ao nó, parte do depurador da MEMPHIS.}
+		\label{fig:memphisscheduling}
+	\end{figure}
+\end{frame}
 
-	\begin{frame}
-	\frametitle{Fases da implementação}
-	\begin{enumerate}
-		\item Identificar, na arquitetura de referência, os blocos funcionais do modelo.
-		\item Identificar os fluxos de dados entre estes blocos funcionais.
-		\item Mapear, com base nestes fluxos, que blocos funcionais têm dependência de dados.
-		\item Reunir blocos funcionais com dependência de dados em grupos.
-		\item Criar uma implementação paralela, considerando estes grupos de blocos funcionais. Estes grupos consistirão as tarefas a mapear em Elementos Processadores distintos.
-		\item Criar uma implementação serial do experimento, para tomadas de tempo e avaliação de \textit{speed-up}.
-	\end{enumerate}	
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.9\linewidth]{figuras/memphis_teste03_redecompleta_semBFIC_alocacaoLivre_tempos_grifado}
+		%\caption[Gráfico de escalonamento]{Gráfico de escalonamento}
+		\label{fig:memphisteste03redecompletasembficalocacaolivretemposgrifado}
+	\end{figure}
+	
+\end{frame}
+
+\begin{frame}
+	\frametitle{O depurador da MEMPHIS}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.7\linewidth]{figuras/MEMPHIS_Deloream}
+		%\caption[Deloream, uma ferramenta de exame de logs da MEMPHIS]{Deloream, uma ferramenta de exame de logs da MEMPHIS}
+		\label{fig:memphisdeloream}
+	\end{figure}
 \end{frame}
 
 
 \section{Desenvolvimento}
 
-\subsection{O ``Experimento IV''}
+	\begin{frame}
+	\frametitle{Metodologia: fases da implementação}
+	\begin{enumerate}
+		\item Identificar, na arquitetura de referência, os blocos funcionais do modelo.
+		\item Identificar os fluxos de dados entre estes blocos funcionais.
+		\item Mapear, com base nestes fluxos, que blocos funcionais têm dependência de dados.
+		\item Reunir blocos funcionais com dependência de dados em grupos.
+		\item Desenvolver uma implementação paralela, considerando estes grupos de blocos funcionais. Estes grupos consistirão as tarefas a instanciar em EPs distintos.
+		\item Desenvolver uma implementação serial do experimento, processando o modelo integralmente em um único EP, para tomadas de tempo e avaliação de \textit{speed-up}.
+	\end{enumerate}	
+\end{frame}
+
+
+\subsection{Trabalho Experimental}
 
 \begin{frame}
 	\frametitle{CNN: blocos funcionais identificados}
+		\small
 		{\Large \textit{Kernels} deslizantes} \\Percorrem espacialmente o dado de entrada realizando correlações cruzadas e produzindo um mapa de atributos decorrente da submissão destes dados a um Perceptron.\\
 		
-		\vspace{5mm}
+		\vspace{12mm}
 		
 		{\Large Subamostragem} \\Sua saída decorre da submissão de um mapa de atributos de entrada a uma função de \textit{pooling}. \\
 		
-		\vspace{5mm}
+		\vspace{12mm}
 		
 		{\Large Perceptrons} \\O bloco funcional que operará as correlações cruzadas ao longo da CNN.
 \end{frame}
 
 \begin{frame}
 	\frametitle{CNN: blocos funcionais identificados}
+		\small
 		{\Large Aquisição de dados} \\Blocos de apoio destinados ao consumo e organização de dados despachados por tarefas produtoras. %Fazem uso da API de comunicação da plataforma de simulação (MEMPHIS), reconstituindo e organizando os dados recebidos na memória local do Elemento Processador (EP).
 		
-		\vspace{5mm}
+		\vspace{12mm}
 		
 		{\Large Emissão de dados} \\Blocos de apoio com a função de enviar dados a outras tarefas. Tratarão da organização interna do \textit{payload} da mensagem e seu despacho a uma tarefa consumidora. %Operarão o dado a ser despachado, disposto em uma estrutura de dados posta na memória local do EP, de maneira a transformá-lo em um vetor unidimensional para, em seguida, enviá-los às tarefas consumidoras. %Lançam mão da API de comunicação da plataforma de simulação (MEMPHIS).
 \end{frame}
@@ -493,10 +488,10 @@
 		\footnotesize
 		%\caption{O mapeamento de blocos funcionais pelas camadas da arquitetura \mbox{LeNET-5}}
 		\centering
-		\begin{tabular}{|c|c|c|c|c|c|c|c|}
-			\hline
+		\begin{tabular}{cccccccc}
+			\toprule
 			\rule[-1.5ex]{0pt}{5ex} Blocos funcionais / Camadas & C1 & S2 & C3 & S4 & C5 & F6 & OUTPUT \\
-			\hline
+			\midrule
 			\rule[-1.5ex]{0pt}{5ex} \textit{Kernel} deslizante & $\checkmark$ &  & $\checkmark$ &  &  &  &  \\
 			
 			\rule[-1.5ex]{0pt}{5ex} Subamostragem &  & $\checkmark$ &  & $\checkmark$ &  &  &  \\
@@ -506,7 +501,7 @@
 			\rule[-1.5ex]{0pt}{5ex} Aquisição de Dados &  & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
 			
 			\rule[-1.5ex]{0pt}{5ex} Emissão de Dados & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ &  \\
-			\hline
+			\bottomrule
 		\end{tabular}
 		\label{tab:mapeamentofuncoescamadas}
 	\end{table}
@@ -542,10 +537,10 @@
 		%\caption{As tarefas elicitadas agregando blocos funcionais na CNN}
 		\centering
 		{\tiny
-			\begin{tabular}{|c|c|c|}
-				\hline
-				\multicolumn{1}{|p{1.2cm}|}{\rule[-1.5ex]{0pt}{5ex} \centering Nome\\da tarefa} & Blocos funcionais & \multicolumn{1}{p{1.6cm}|}{\centering Número previsto\\de instâncias}\\
-				\hline
+			\begin{tabular}{ccc}
+				\toprule
+				\multicolumn{1}{p{1.2cm}}{\rule[-1.5ex]{0pt}{5ex} \centering Nome\\da tarefa} & Blocos funcionais & \multicolumn{1}{p{1.6cm}}{\centering Número previsto\\de instâncias}\\
+				\midrule
 				\rule[-1.5ex]{0pt}{5ex} C1S2 & \textit{kernel} de C1, Subamostragem de S2, Emissão de Dados a C3S4 & 6 \\
 				\rule[-1.5ex]{0pt}{5ex} C3S4 & \textit{kernel} de C3, Subamostragem de S4, Emissão de Dados a C5 & 16 \\
 				\rule[-1.5ex]{0pt}{5ex} C5 & \textit{kernel} de C5, Emissão de Dados a F6 & 120 \\
@@ -560,12 +555,9 @@
 
 \begin{frame}
 	\frametitle{Sobre o suporte a aritmética em $\Re$}
-	O suporte a operações matemáticas no domínio dos números reais $\Re$, na distribuição padrão da MEMPHIS, precisa ser implementado pelo usuário.	
-\end{frame}
-
-\begin{frame}
-	\frametitle{Sobre o suporte a aritmética em $\Re$}
-	Algumas simplificações frente a arquitetura LeNET-5 original foram feitas de modo a permitir-nos explorar o paralelismo, porém com prejuízo grave ao desempenho de classificação da CNN. 
+	O suporte a operações matemáticas no domínio dos números reais $\Re$ não é suportado, na distribuição padrão da MEMPHIS. \\
+	\vfill
+	Algumas simplificações frente a arquitetura LeNET-5 original foram feitas de modo a permitir-nos explorar o paralelismo, porém com prejuízo ao desempenho de classificação da CNN (acurácia de 11\%).
 	\begin{itemize}
 		\item O uso de funções de ativação do tipo ReLu em todos os Perceptrons.
 		\item O uso de funções MaxPooling para as subamostragens.
@@ -579,31 +571,31 @@
 
 	
 \begin{frame}
-	\frametitle{Versão paralela, tempo médio despendido \\pelos blocos funcionais, por tarefa}
+	\frametitle{Tempos médios por blocos funcionais, por tarefa}
 	\begin{table}
 		%\caption{Tempos despendidos em blocos funcionais diversos e em diferentes tarefas}
 		\centering
 		\scriptsize
-		\begin{tabular}{|c|c|c|}
-			\hline
+		\begin{tabular}{ccc}
+			\toprule
 			\rule[-1.2ex]{0pt}{4ex} Tarefa & Função & Tempo médio (ms)  \\
-			\hline
+			\midrule
 			\rule[-1.2ex]{0pt}{4ex} C1S2 & \textit{Kernel} de C1 & 24,98 \\
 			\rule[-1.2ex]{0pt}{4ex} C1S2 & Subamostragem de S2 & 0,10 \\
 			\rule[-1.2ex]{0pt}{4ex} C1S2 & Emissão de Dados a C3S4 & 0,21/consumidora \\
-			\hline
+
 			\rule[-1.2ex]{0pt}{4ex} C3S4 & \textit{Kernel} de C3 &  5,26 \\
 			\rule[-1.2ex]{0pt}{4ex} C3S4 & Subamostragem de S4 &  0,03 \\
 			\rule[-1.2ex]{0pt}{4ex} C3S4 & Emissão de Dados a C5 &  0,13/consumidora \\
-			\hline
+
 			\rule[-1.2ex]{0pt}{4ex} C5 & \textit{Kernel} de C5 &  0,54 \\
 			\rule[-1.2ex]{0pt}{4ex} C5 & Emissão de Dados a F6 &  0,10/consumidora \\
-			\hline
-			\rule[-1.2ex]{0pt}{4ex} F6 & Perceptrons de F6 & 0,17 \\
+
+			\rule[-1.2ex]{0pt}{4ex} F6 & Dezesseis Perceptrons de F6 & 0,17 \\
 			\rule[-1.2ex]{0pt}{4ex} F6 & Emissão de dados a OUTPUT & 0,05/consumidora\\
-			\hline
+
 			\rule[-1.2ex]{0pt}{4ex} OUTPUT & Perceptrons de OUTPUT & 0,13 \\		
-			\hline
+			\bottomrule
 		\end{tabular}
 		\label{tab:temposfuncoes}
 	\end{table}
@@ -612,21 +604,21 @@
 
 
 \begin{frame}
-	\frametitle{Tempos por tarefa nas versões \\paralela e serial, computação apenas}
+	\frametitle{Tempos por tarefa (desconsiderando a comunicação)}
 	\begin{table}
 		%\caption{Tempos para computação por tarefa nas versões paralela e serial do experimento, sem considerar o tempo despendido em comunicação}
 		\centering
 		\scriptsize
-		\begin{tabular}{|c|c|c|c|c|}
-			\hline
-			\rule[-1.5ex]{0pt}{5ex} Tarefa & \multicolumn{1}{p{2.0cm}|}{\centering Versão \\ serial (ms)} & \multicolumn{1}{p{2.0cm}|}{\centering Versão \\ paralela (ms)} & \textit{Speed-up} & \multicolumn{1}{p{2.3cm}|}{\centering Custo \\ (número de EPs)}\\
-			\hline
+		\begin{tabular}{ccccc}
+			\toprule
+			\rule[-1.5ex]{0pt}{5ex} Tarefa & \multicolumn{1}{p{2.0cm}}{\centering Versão \\ serial (ms)} & \multicolumn{1}{p{2.0cm}}{\centering Versão \\ paralela (ms)} & \textit{Speed-up} & \multicolumn{1}{p{2.3cm}}{\centering Número de \\ instâncias\footnote[frame]{\tiny Usamos um EP por instância.}}\\
+			\midrule
 			\rule[-1.5ex]{0pt}{5ex} C1S2 & 152,04 & 25,10 & 6,1 & 6 \\
 			\rule[-1.5ex]{0pt}{5ex} C3S4 & 85,37 & 5,31 & 16,1 & 16 \\
 			\rule[-1.5ex]{0pt}{5ex} C5 & 63,08 & 0,54 & 116,5 & 120 \\
-			\rule[-1.5ex]{0pt}{5ex} F6 & 12,82 & 2,41 & 5,3 & 6 \\
+			\rule[-1.5ex]{0pt}{5ex} F6\footnote[frame]{\tiny 16 Perceptrons por instância X 6 instâncias = 84 Perceptrons da camada F6} & 12,82 & 2,41 & 5,3 & 6 \\
 			\rule[-1.5ex]{0pt}{5ex} OUTPUT & 1,25 & 1,44 & 0,9 & 1 \\
-			\hline
+			\bottomrule
 		\end{tabular}
 		\label{tab:temposcomputacao}
 	\end{table}
@@ -635,22 +627,22 @@
 
 
 \begin{frame}
-	\frametitle{Versão paralela: tomada de tempos, considerando comunicação}
+	\frametitle{Tomada de tempos (considerando comunicação)}
 	\begin{table}
 		%\caption{Tempos despendidos pelas tarefas na versão paralela, considerando o dispêndio de tempo em comunicação}
 		\centering
 		\tiny
-		\begin{tabular}{|c|c|c|c|c|c|c|}
-			\hline
-			\rule[-1.5ex]{0pt}{5ex} Tarefa & Consumidoras & \multicolumn{1}{p{1.4cm}|}{\centering Computação \\ apenas (ms)} & \multicolumn{1}{p{1.5cm}|}{\centering Emissão de \\ Dados (ms)} & \multicolumn{1}{p{1.2cm}|}{\centering Tempo \\ total (ms)} &
-			\multicolumn{1}{p{1.2cm}|}{\centering Versão \\ serial (ms)} &
-			\multicolumn{1}{p{0.9cm}|}{\centering \textit{Speed-up} \\ revisado} \\
-			\hline
+		\begin{tabular}{ccccccc}
+			\toprule
+			\rule[-1.5ex]{0pt}{5ex} Tarefa & Consumidoras & \multicolumn{1}{p{1.4cm}}{\centering Computação \\ apenas (ms)} & \multicolumn{1}{p{1.5cm}}{\centering Emissão de \\ Dados (ms)} & \multicolumn{1}{p{1.2cm}}{\centering Tempo \\ total (ms)} &
+			\multicolumn{1}{p{1.2cm}}{\centering Versão \\ serial (ms)} &
+			\multicolumn{1}{p{0.9cm}}{\centering \textit{Speed-up} \\ revisado} \\
+			\midrule
 			\rule[-1.5ex]{0pt}{5ex} C1S2 & 16x C3S4 & 25,10 & 3,32 & 28,42 & 152,04 & 5,4 \\
 			\rule[-1.5ex]{0pt}{5ex} C3S4 & 120x C5 & 5,31 & 16,01 & 21,32 & 85,37 & 4,0 \\
 			\rule[-1.5ex]{0pt}{5ex} C5 & 6x F6 & 0,54 & 0,57 & 1,11 & 63,08 & 56,8 \\
 			\rule[-1.5ex]{0pt}{5ex} F6 & 1x OUTPUT & 2,41 & 0,05 & 2,46 & 12,82 & 5,2 \\
-			\hline 
+			\bottomrule
 		\end{tabular}
 		\label{tab:temposemissaodados}
 	\end{table}
@@ -680,8 +672,10 @@
 \begin{frame}
 	\frametitle{Conclusões}
 	\begin{itemize}
-		\item CNNs são problemas embaraçosamente paralelos. O \textit{speed-up} potencial para uma camada convolucional pode se aproximar ao número de \textit{kernels} deslizantes em execução, se a tarefa associada puder ser mapeada a um EP exclusivo.
-		\item As simplificações que fizemos na tentativa de contornar a ausência prévia de suporte matemático para números não-inteiros permitiram a construção do experimento, porém com prejuízo à acurácia da CNN (11\%).
+		\item CNNs são problemas embaraçosamente paralelos.  Se a paralelização do processamento do problema for feita à luz do fluxo de dados, o speed-up será tão próximo do ideal quanto
+		melhor for o balanço entre a carga computacional distribuída aos EPs e o overhead de comunicação.
+		\item Mesmo quando o ambiente de execução dispõe de uma rede intra-chip, o \textit{overhead} de comunicação segue sendo um ofensor relevante.
+		\item Aumentar o trabalho realizado localmente por um EP, contanto que isso não produza mais transações de comunicação, é uma estratégia a considerar, na busca por maior rendimento.
 	\end{itemize}
 \end{frame}
 
@@ -689,25 +683,12 @@
 \begin{frame}
 	\frametitle{Trabalhos Futuros}
 	\begin{itemize}
-		\item Implementar, em nossa aplicação, suporte abrangente a operações matemáticas em $\Re$. Sugere-se utilizar representações numéricas na forma de frações \cite{KNUTH81}. Também sugere-se o uso de séries polinomiais, para funções trigonométricas.
 		\item Explorar o mapeamento estático das tarefas mediante configuração manual, na MEMPHIS, visando estudar eventuais diferenças no tempo de execução da aplicação.
-	\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Trabalhos Futuros}
-	\begin{itemize}
 		\item Explorar a aceleração do processo de treinamento de modelos de Aprendizado de Máquina, em especial Redes Neurais Convolucionais.
-		\item A avaliação experimental de outros modelos de Aprendizado de Máquina usando a própria MEMPHIS. As Redes Neurais Binárias (\textit{Binarized Neural Networks} - BNNs) \cite{courbariaux2016binarized} seriam uma primeira sugestão.
+		\item A avaliação experimental da implementação de outros modelos de Aprendizado de Máquina. As Redes Neurais Binárias (\textit{Binarized Neural Networks} - BNNs \footnote[frame]{\tiny COURBARIAUX, M. et al. Binarized neural networks: Training deep neural networks with weights and activations constrained to+ 1 or-1. arXiv:1602.02830, 2016.}) seriam uma primeira sugestão.
 	\end{itemize}
 \end{frame}
 
-
-\begin{frame}
-	\frametitle{}
-	\def\bibname{REFERÊNCIAS}
-	\bibliography{bibliografia.bib}
-\end{frame}
 
 \section*{fim}
 
