@@ -9,6 +9,7 @@
 \usepackage{graphicx}
 \usepackage{bibentry}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage[alf]{abntex2cite}
 \usepackage[audience=DEFESA]{beameraudience}
 
@@ -96,6 +97,17 @@
 %\end{frame}
 
 \begin{frame}
+	\frametitle{Redes Neurais Artificiais}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.6\linewidth]{figuras/nn_dense_valores}
+		%\caption[Rede Neural Artificial]{Rede Neural Artificial}
+		\label{fig:nndensevalores}
+	\end{figure}
+	
+\end{frame}
+
+\begin{frame}
 	\frametitle{Aplicações para Redes Neurais Convolucionais}
 	\begin{figure}
 		\centering
@@ -165,7 +177,7 @@
 
 \begin{frame}
 	\frametitle{Objetivo}
-	{\large Acelerar o processamento de uma CNN.}
+	{\large Acelerar o processamento de uma Rede Neural Convolucional.}
 	\vspace{5mm}
 	\small
 	\begin{itemize}
@@ -181,23 +193,14 @@
 		\item Demanda crescente por soluções em Aprendizado de Máquina.\vspace{3mm}
 		\item Requisitos agressivos de desempenho computacional. \vspace{3mm}
 		\item Sistemas embutidos: ULSI \footnote[frame]{\textit{Ultra-large Scale Integration}} e maior número de módulos. \vspace{3mm}
-		\item A disponibilidade de sistemas multiprocessados ``de consumo''.
+		\item A disponibilidade de sistemas multiprocessados ``de consumo''. \vspace{3mm}
+		\item A comunicação entre módulos no sistema é crítica.
 	\end{itemize}
 \end{frame}
 
 
 \subsection{Redes intra-chip}
 
-\begin{frame}
-	\frametitle{Redes intra-chip}
-	{\large São meios ativos de interconexão para módulos em circuitos integrados.}
-	\vspace{3mm}
-	\small
-	\begin{itemize}
-		\item Implementam modos de comunicação análogos às maduras redes de comunicação baseadas em comutação de pacotes.\vspace{3mm}
-		\item Tornam-se mais usadas em meados dos anos 2000, quando limitações físicas dos materiais aumentam o interesse em \textit{chips} multiprocessados.
-	\end{itemize}
-\end{frame}
 
 \begin{frame}
 	\frametitle{A evolução dos meios de interconexão}
@@ -210,25 +213,61 @@
 	\let\thefootnote\relax\footnote[frame]{\tiny PASRICHA, S.; DUTT, N. On-Chip Communication Architectures. [S.l.]: Elsevier, 2008.}
 \end{frame}
 
+
 \begin{frame}
-	\frametitle{Redes intra-chip: aspectos de interesse}
+	\frametitle{Redes intra-chip}
+	{\large São meios ativos de interconexão para módulos em circuitos integrados.}
+	\vspace{3mm}
 	\small
 	\begin{itemize}
-		\item Redes Intra-chip contribuem positivamente para um melhor desempenho do sistema.\vspace{3mm}
-		\begin{itemize}
-			\item Minorizam esperas por meios de transmissão.\vspace{3mm}
-			\begin{itemize}
-				\item O meio de interconexão é pouco sujeito a disputas.\vspace{3mm}
-				\item Atenua-se o efeito de operações bloqueantes.\vspace{3mm}
-			\end{itemize}
-		\end{itemize}
-		\item Redes Intra-chip são de interesse econômico.\vspace{3mm}
-		\begin{itemize}
-			\item O reuso do \textit{chip} é simplificado.\vspace{3mm}
-			\item A estrutura física não é restrição à arquitetura lógica.
-		\end{itemize}
+		\item Implementam modos de comunicação análogos às maduras redes de comunicação baseadas em comutação de pacotes.\vspace{3mm}
+		\item Tornam-se mais usadas em meados dos anos 2000, quando limitações físicas dos materiais aumentam o interesse em \textit{chips} multiprocessados.
 	\end{itemize}
 \end{frame}
+
+
+\begin{frame}
+	\frametitle{Redes intra-chip: aspectos de interesse}
+	Redes Intra-chip contribuem positivamente para um melhor desempenho do sistema.\vspace{2mm}
+		\begin{itemize} \small
+			\item Minorizam esperas por meios de transmissão.\vspace{2mm}
+			\begin{itemize}
+				\item O meio de interconexão é pouco sujeito a disputas.\vspace{2mm}
+				\item Atenua-se o efeito de operações bloqueantes.\vspace{2mm}
+			\end{itemize}
+		\end{itemize} 
+	Redes Intra-chip são de interesse econômico.\vspace{2mm}
+		\begin{itemize} \small
+			\item A estrutura física não é restrição à arquitetura lógica.\vspace{2mm}
+			\begin{itemize}
+				\item Simplificam o projeto de aplicações, encurtando o tempo necessário ao lançamento de produtos (``tempo ao mercado'').\vspace{2mm}
+				\item Facilitam o reuso do \textit{chip}.
+			\end{itemize}
+		\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Topologia: Malha 2D}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.6\linewidth]{figuras/PEs_NoC_mesh_3x3_semLegendas}
+		%\caption[Chaves interconectadas]{Chaves interconectadas}
+		\label{fig:pesnocmesh3x3}
+	\end{figure}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Elemento Processador (EP)}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\linewidth]{figuras/PE_comHERMES_chaveSemTexto}
+		%\caption[Componentes de um Elemento Processador (EP) ``genérico''] {Componentes de um Elemento Processador (EP) ``genérico''}
+		\label{fig:pe}
+	\end{figure}
+\end{frame}	
+
 
 \begin{frame}
 	\frametitle{Chave de comutação de pacotes HERMES}
@@ -241,29 +280,9 @@
 	\let\thefootnote\relax\footnote[frame]{\tiny MORAES, F., CALAZANS, N., MELLO, A., et al. "HERMES: An infrastructure for low area overhead packet-switching networks on chip", Integration, the VLSI Journal, v. 38, n. 1, p. 69–93, out. 2004. DOI: 10.1016/j.vlsi.2004.03.003. Disponível em: https://linkinghub.elsevier.com/retrieve/pii/S0167926004000185.}
 \end{frame}
 
-\begin{frame}
-	\frametitle{Elemento Processador (EP)}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.5\linewidth]{figuras/PE_comHERMES}
-		%\caption[Componentes de um Elemento Processador (EP) ``genérico''] {Componentes de um Elemento Processador (EP) ``genérico''}
-		\label{fig:pe}
-	\end{figure}
-\end{frame}	
 
 \begin{frame}
-	\frametitle{Topologia, exemplo: Malha 2D}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.6\linewidth]{figuras/PEs_NoC_mesh_3x3}
-		%\caption[Chaves interconectadas]{Chaves interconectadas}
-		\label{fig:pesnocmesh3x3}
-	\end{figure}
-\end{frame}
-
-
-\begin{frame}
-	\frametitle{Chaves de comutação e algoritmos de roteamento}
+	\frametitle{Algoritmo de roteamento XY}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.7\linewidth]{figuras/roteamentoXY}
@@ -276,22 +295,34 @@
 \subsection{Trabalhos Relacionados}
 
 \begin{frame}
-	\frametitle{Alguns trabalhos relacionados}
+	\frametitle{Trabalhos relacionados}
 	\small
-	A organização dos fluxos de dados da aplicação visando otimizar o uso dos recursos do sistema é fator crítico à diminuição do tempo de execução da aplicação \footnote[frame]{ALWANI, M. et al. Fused-layer cnn accelerators. IEEE. 2016 49th Annual IEEE/ACM International Symposium on Microarchitecture (MICRO). [S.l.], 2016. p. 1–12.}. 
+	\begin{itemize}
+		\item Discute a aceleração de execução de Redes Neurais Convolucionais em FPGA 	 \footnote[frame]{LI, Y. et al. A gpu-outperforming fpga accelerator architecture for binary convolutional neural networks. ACM Journal on Emerging Technologies in Computing Systems (JETC). 2018.}. \vspace{2mm}
+		\item Explica que as camadas de uma Rede Neural Convolucional podem apresentar níveis de dispêndio de recursos computacionais bem diferentes entre si.\vspace{2mm}
+		\item Explica que camadas convolucionais respondem pelas maiores frações de tempo despendido em computação (\textit{kernels} deslizantes). \vspace{2mm}
+		\item Camadas de subamostragem e totalmente conectadas demandam relativamente menos tempo de computação do que as demais.
+	\end{itemize}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Alguns trabalhos relacionados}
+	\frametitle{Trabalhos relacionados}
 	\small
-	As diferentes camadas de uma CNN podem apresentar níveis de dispêndio de recursos computacionais bem diferentes entre si \footnote[frame]{LI, Y. et al. A gpu-outperforming fpga accelerator architecture for binary convolutional neural networks. ACM Journal on Emerging Technologies in Computing Systems (JETC). 2018.}.
+	\begin{itemize}
+		\item Discute a implementação de Redes Neurais Convolucionais à luz do fluxo de dados entre camadas, em FPGA \footnote[frame]{ALWANI, M. et al. Fused-layer cnn accelerators. IEEE. 2016 49th Annual IEEE/ACM International Symposium on Microarchitecture (MICRO). [S.l.], 2016. p. 1–12.}. \vspace{2mm}
+		\item Propõe que o processamento de uma Rede Neural Convolucional não precisa ser feito camada a camada.\vspace{2mm}
+		\item Os valores em uma dada posição em um mapa de atributos gerado por uma camada escondida seria dependente de uma certa região do dado de entrada.\vspace{2mm}
+		\item Pode-se obter ganhos em desempenho na execução do modelo organizando a implementação visando tirar proveito do fluxo dos dados através das diferentes camadas, ``fundindo-as''  
+	\end{itemize}
 \end{frame}
 
-\begin{frame}
-	\frametitle{Alguns trabalhos relacionados}
-	\small
-	O uso de \textit{hardware} especializado, como \textit{chips} customizados, como forma de obter maior desempenho \footnote[frame]{FRANÇA, A. B. de et al. Non-memoryless vs. memoryless hardware architectures for convolutional neural networks. IEEE. 2021 IEEE 12th Latin America Symposium on Circuits and System (LASCAS). [S.l.], 2021. p. 1–4.}.
-\end{frame}
+
+% TODO: checar.
+%\begin{frame}
+%	\frametitle{Alguns trabalhos relacionados}
+%	\small
+%	O uso de \textit{hardware} especializado, como \textit{chips} customizados, como forma de obter maior desempenho \footnote[frame]{FRANÇA, A. B. de et al. Non-memoryless vs. memoryless hardware architectures for convolutional neural networks. IEEE. 2021 IEEE 12th Latin America Symposium on Circuits and System (LASCAS). [S.l.], 2021. p. 1–4.}.
+%\end{frame}
 
 
 
@@ -299,18 +330,18 @@
 
 \begin{frame}
 	\frametitle{Premissas}
-	\textbf{Redes Neurais Convolucionais} são problemas, em Computação, que implicam \textbf{operações sobre múltiplos dados}.\\
+	\begin{itemize}
+	\item Redes Neurais Convolucionais são problemas, em Computação, que implicam operações sobre múltiplos dados.\\
 	\vspace{8mm}
-	Se as operações forem realizadas em diferentes recursos de computação, espera-se haver \textbf{grandes fluxos de dados} entre eles.\\
+	\item Se as operações forem realizadas em diferentes recursos de computação, espera-se haver grandes fluxos de dados entre eles.\\
 	\vspace{8mm}
-	Sistemas multiprocessados, eventualmente usando redes intra-chip como meios de interconexão, constituem ambientes de execução convenientes à aceleração de Rede Neurais Convolucionais.
+	\item Sistemas multiprocessados, eventualmente usando redes intra-chip como meios de interconexão, constituem ambientes de execução convenientes à aceleração de Rede Neurais Convolucionais.
+	\end{itemize}
 \end{frame}
 
 
 
 \section{Desenvolvimento}
-
-
 
 \subsection{Metodologia}
 
@@ -318,7 +349,7 @@
 	\frametitle{Metodologia}
 	\small
 	\begin{enumerate}
-		\item Eleger uma arquitetura de CNN de referência.\vspace{2mm}
+		\item Eleger uma arquitetura de Rede Neural Convolucional de referência.\vspace{2mm}
 		\item Identificar, na arquitetura de referência, os blocos funcionais do modelo.\vspace{2mm}
 		\item Identificar os fluxos de dados entre estes blocos funcionais.\vspace{2mm}
 		\item Mapear, com base nestes fluxos, que blocos funcionais têm dependência de dados.\vspace{2mm}
@@ -409,8 +440,8 @@
 	\small
 	\frametitle{MEMPHIS: um simulador de MPSoCs}
 	\begin{itemize}
-		\item A carga a ser distribuída aos EPs - os programas que executarão - são chamados \textbf{tarefas}.\vspace{3mm}
-		\item Ao conjunto de tarefas que operam, individualmente, partes de um problema, chamamos \textbf{aplicação}.\vspace{3mm}
+		\item As aplicações implementam a solução para um problema.\vspace{3mm}
+		\item As aplicações são composições de tarefas, que são os programas que serão efetivamente carregados e executados nos EPs. \vspace{3mm}
 		\item É possível alocar EPs específicos para cada tarefa (``mapeamento estático'') ou apenas deixar que a MEMPHIS faça o mapeamento automaticamente (``mapeamento dinâmico'').
 	\end{itemize}		
 \end{frame}	
@@ -461,17 +492,17 @@
 	}
 \end{frame}
 
-\begin{frame}
-	\frametitle{O depurador da MEMPHIS}
-	\Wider[4em]{
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.95\linewidth]{figuras/MEMPHIS_Scheduling}
-		%\caption[Um visualizador de escalonamento associado ao recurso conectado ao nó.]{Um visualizador de escalonamento associado ao recurso conectado ao nó, parte do depurador da MEMPHIS.}
-		\label{fig:memphisscheduling}
-	\end{figure}
-	}
-\end{frame}
+%\begin{frame}
+%	\frametitle{O depurador da MEMPHIS}
+%	\Wider[4em]{
+%	\begin{figure}
+%		\centering
+%		\includegraphics[width=0.95\linewidth]{figuras/MEMPHIS_Scheduling}
+%		%\caption[Um visualizador de escalonamento associado ao recurso conectado ao nó.]{Um visualizador de escalonamento associado ao recurso conectado ao nó, parte do depurador da MEMPHIS.}
+%		\label{fig:memphisscheduling}
+%	\end{figure}
+%	}
+%\end{frame}
 
 \begin{frame}
 	\frametitle{O depurador da MEMPHIS}
@@ -489,21 +520,21 @@
 \subsection{Implementação}
 
 \begin{frame}
-	\frametitle{CNN: blocos funcionais identificados}
+	\frametitle{Blocos funcionais identificados}
 		\small
 		{\Large \textit{Kernels} deslizantes} \\Percorrem espacialmente o dado de entrada realizando correlações cruzadas e produzindo um mapa de atributos decorrente da submissão destes dados a um Perceptron.\\
 		
 		\vspace{12mm}
 		
-		{\Large Subamostragem} \\Sua saída decorre da submissão de um mapa de atributos de entrada a uma função de \textit{pooling}. \\
+		{\Large Subamostragem} \\Sua saída decorre da submissão de um mapa de atributos de entrada a uma função de subamostragem.\\
 		
 		\vspace{12mm}
 		
-		{\Large Perceptrons} \\O bloco funcional que operará as correlações cruzadas ao longo da CNN.
+		{\Large Perceptrons} \\O bloco funcional que operará as correlações cruzadas ao longo da Rede Neural Convolucional.
 \end{frame}
 
 \begin{frame}
-	\frametitle{CNN: blocos funcionais identificados}
+	\frametitle{Blocos funcionais identificados}
 		\small
 		{\Large Aquisição de dados} \\Blocos de apoio destinados ao consumo e organização de dados despachados por tarefas produtoras. %Fazem uso da API de comunicação da plataforma de simulação (MEMPHIS), reconstituindo e organizando os dados recebidos na memória local do Elemento Processador (EP).
 		
@@ -513,7 +544,7 @@
 \end{frame}
 
 \begin{frame}
-	\frametitle{Mapa de uso de blocos funcionais por camada da CNN}
+	\frametitle{Mapa de uso de blocos funcionais por camada}
 	\begin{table}
 		\scriptsize
 		%\caption{O mapeamento de blocos funcionais pelas camadas da arquitetura \mbox{LeNET-5}}
@@ -618,13 +649,11 @@
 		\item Usamos funções de subamostragem MaxPooling em lugar de Médias.
 	\end{itemize}
 	\vspace{3mm}	
-	As simplificações feitas impactaram a acurácia da CNN.
+	As simplificações feitas impactaram a acurácia da Rede Neural Convolucional.
 \end{frame}
 
 
 \section{Resultados}
-
-\subsection{Resultados: tomadas de tempo}
 
 	
 \begin{frame}
@@ -639,24 +668,23 @@
 			\midrule
 			\rule[-1.2ex]{0pt}{4ex} C1S2 & \textit{Kernel} de C1 & 24,98 \\
 			\rule[-1.2ex]{0pt}{4ex} C1S2 & Subamostragem de S2 & 0,10 \\
-			\rule[-1.2ex]{0pt}{4ex} C1S2 & Emissão de Dados a C3S4 & 0,21/consumidora \\
+			\rule[-1.2ex]{0pt}{4ex} C1S2 & Emissão de Dados a C3S4 & 3,32 \\
 
 			\rule[-1.2ex]{0pt}{4ex} C3S4 & \textit{Kernel} de C3 &  5,26 \\
 			\rule[-1.2ex]{0pt}{4ex} C3S4 & Subamostragem de S4 &  0,03 \\
-			\rule[-1.2ex]{0pt}{4ex} C3S4 & Emissão de Dados a C5 &  0,13/consumidora \\
+			\rule[-1.2ex]{0pt}{4ex} C3S4 & Emissão de Dados a C5 &  16,01 \\
 
 			\rule[-1.2ex]{0pt}{4ex} C5 & \textit{Kernel} de C5 &  0,54 \\
-			\rule[-1.2ex]{0pt}{4ex} C5 & Emissão de Dados a F6 &  0,10/consumidora \\
+			\rule[-1.2ex]{0pt}{4ex} C5 & Emissão de Dados a F6 &  0,57 \\
 
 			\rule[-1.2ex]{0pt}{4ex} F6 & Dezesseis Perceptrons de F6 & 0,17 \\
-			\rule[-1.2ex]{0pt}{4ex} F6 & Emissão de dados a OUTPUT & 0,05/consumidora\\
+			\rule[-1.2ex]{0pt}{4ex} F6 & Emissão de dados a OUTPUT & 0,05\\
 
 			\rule[-1.2ex]{0pt}{4ex} OUTPUT & Perceptrons de OUTPUT & 0,13 \\		
 			\bottomrule
 		\end{tabular}
 		\label{tab:temposfuncoes}
 	\end{table}
-	
 \end{frame}
 
 
@@ -707,23 +735,17 @@
 	}
 \end{frame}
 
-\section{Conclusões}
+\section{Conclusões e Trabalhos Futuros}
 
 \begin{frame}
 	\frametitle{Conclusões: tempo total de execução}
 	\centering
-	A versão paralela do experimento executa em um total de \\
-	\vspace{2mm}
-	\textbf{\Large 141,7ms}\\
-	\vspace{2mm}
-	contra \\
-	\vspace{2mm}
-	\textbf{\Large 314,6ms}\\
-	\vspace{2mm}
-	despendidos pela versão serial, \\
-	perfazendo um \textit{speed-up} de \\
-	\vspace{2mm}
-	\textbf{\Large 2,22 vezes}
+	\begin{tabular}{>{\centering\arraybackslash}m{3cm}>{\centering\arraybackslash}m{3cm}>{\centering\arraybackslash}m{3cm}}
+		Versão paralela & Versão serial & Speed-up \\
+		\vspace{3mm} \\
+		{\Large 141,7ms} & {\Large 314,6ms} & {\Large 2,22} \\
+	\end{tabular}
+
 \end{frame}
 
 
@@ -740,18 +762,24 @@
 \begin{frame}
 	\frametitle{Trabalhos Futuros}
 	\begin{itemize}
-		\item Explorar o mapeamento estático das tarefas mediante configuração manual, na MEMPHIS, visando estudar eventuais diferenças no tempo de execução da aplicação.\vspace{3mm}
-		\item A avaliação experimental da implementação de outros modelos de Aprendizado de Máquina, como Redes Neurais Binárias (\textit{Binarized Neural Networks} - BNNs \footnote[frame]{\tiny COURBARIAUX, M. et al. Binarized neural networks: Training deep neural networks with weights and activations constrained to+ 1 or-1. arXiv:1602.02830, 2016.}).\vspace{3mm}
-		\item Explorar a aceleração do processo de treinamento de modelos de Aprendizado de Máquina, em especial Redes Neurais Convolucionais.
+		\item Examinar o mapeamento estático de tarefas buscando arranjos que propiciem melhor desempenho.\vspace{3mm}
+		\item A avaliação experimental da implementação de outros modelos de Aprendizado de Máquina.\vspace{3mm}
+		\item Explorar a aceleração do processo de treinamento de modelos de Aprendizado de Máquina.
 	\end{itemize}
 \end{frame}
 
+\begin{frame}
+	\frametitle{Artigo publicado}
+	CARDOSO, A. N., MOURELLE, L. D. M., NEDJAH, N. "Convolutional Neural Networks Implementation on a Network-on-Chip Platform". XLIII Ibero-Latin-American Congress on Computational Methods in Engineering (CILAMCE). Foz do Iguaçu, Paraná, Brazil. 2022. p. 7. 
+\end{frame}
 
 \section*{fim}
 
 \begin{frame}
 	\frametitle{}
-	\Huge obrigado
+	\centering
+	\Huge obrigado\\
+	{\small cardoso.alexandre@posgraduacao.uerj.br}
 \end{frame}
 
 
